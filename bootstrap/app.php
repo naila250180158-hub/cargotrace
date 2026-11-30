@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind a hosting proxy (HTTPS is terminated there) the real scheme comes from the forwarded headers.
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
 
         // Route middleware alias: ->middleware('role:admin,operator')

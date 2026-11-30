@@ -20,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
         // Default interface language is Indonesian; the web middleware applies the visitor's choice.
         app()->setLocale('id');
 
+        if ($this->app->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         Gate::define('manage-users', fn (User $u) => $u->isAdmin());
         Gate::define('view-audit-log', fn (User $u) => $u->isAdmin());
         Gate::define('access-backoffice', fn (User $u) => $u->isStaff());
