@@ -1,0 +1,20 @@
+flowchart LR
+    B["Browser<br/>Blade + Tailwind + Vanilla JS (Fetch)<br/>Leaflet · Chart.js"] --> R
+    C["API client<br/>Postman / mobile<br/>Bearer token (Sanctum)"] --> R
+    R["Routes + Middleware<br/>auth · role · throttle · CSRF"] --> CT
+    CT["Controllers<br/>Web/* and Api/*<br/>(HTTP only)"] --> FR["Form Requests<br/>validation + authorize"]
+    CT --> P["Policies / Gates<br/>ShipmentPolicy ..."]
+    CT --> S
+    subgraph S["Service layer (business rules)"]
+        SS["ShipmentService"]
+        TS["TrackingService<br/>status transitions"]
+        ES["EtaService<br/>delay rule"]
+        XS["ExceptionService"]
+        DS["DashboardService"]
+        AU["AuditLogger · NotificationService"]
+    end
+    S --> M["Eloquent models<br/>+ migrations/seeders"]
+    M --> DB[("MySQL 8")]
+    S --> H["Laravel HTTP Client<br/>timeouts + error handling"]
+    H --> G["Nominatim (geocoding)"]
+    H --> W["Open-Meteo (weather)"]
