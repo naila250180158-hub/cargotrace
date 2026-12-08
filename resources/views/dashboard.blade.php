@@ -82,7 +82,8 @@
     <div class="bg-white rounded-xl shadow-sm p-4">
         <h2 class="font-semibold">{{ __('Peta pengiriman') }}</h2>
         <p class="text-xs text-slate-400 mb-2">{{ __('Posisi terakhir kargo yang sedang berjalan') }}</p>
-        <div id="dashMap" class="h-64 rounded-lg z-0"></div>
+        <select id="dashSel" class="w-full border rounded-lg px-2 py-1.5 text-sm mb-2"></select>
+        <div id="dashMap" class="h-72 rounded-lg z-0"></div>
         <p id="dashMapMsg" class="text-xs text-slate-500 mt-1"></p>
     </div>
 </div>
@@ -136,6 +137,8 @@
         'onTime' => __('Tepat waktu'),
         'mapFail' => __('Gagal memuat peta.'),
         'count' => __(':n kargo dalam perjalanan (merah = terlambat).'),
+        'origin' => __('Asal'),
+        'destination' => __('Tujuan'),
     ];
 @endphp
 <script>
@@ -181,27 +184,45 @@
     const dashMap = L.map('dashMap').setView([20, 60], 2);
     cargoTiles(dashMap);
 
+    const SHIP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#b8902f" aria-hidden="true"><path d="M3 17l1.6 3.2c.3.5.8.8 1.4.8h12c.6 0 1.1-.3 1.4-.8L21 17H3zM11 3v8H6l-2 4h16l-2-4h-5V8h3V6h-3V3z"/></svg>';
+    const dropIcon = (c) => L.divIcon({ className: '', html: '<svg width="30" height="40" viewBox="0 0 34 46" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))"><path d="M17 1C8 1 1 8 1 17c0 12 16 28 16 28s16-16 16-28C33 8 26 1 17 1z" fill="' + c + '" stroke="#fff" stroke-width="2"/><circle cx="17" cy="17" r="6" fill="#fff"/></svg>', iconSize: [30, 40], iconAnchor: [15, 39] });
+    const shipIc = (late) => L.divIcon({ className: '', html: '<div style="width:40px;height:40px;background:#fff;border:3px solid ' + (late ? '#dc2626' : '#b8902f') + ';border-radius:9999px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px ' + (late ? 'rgba(220,38,38,.25)' : 'rgba(184,144,47,.25)') + ',0 2px 6px rgba(0,0,0,.4)">' + SHIP + '</div>', iconSize: [40, 40], iconAnchor: [20, 20] });
+    const dashLayer = L.layerGroup().addTo(dashMap);
+    let mapData = [], dashSel = null;
+    const km = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLn = (b.lng - a.lng) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+    const byRoute = (pts) => pts.slice().sort((x, y) => km(x.origin, x.destination) - km(y.origin, y.destination));
+
+
+    function drawDash() {
+        dashLayer.clearLayers();
+        const p = mapData.find(x => String(x.id) === String(dashSel)) || mapData[0];
+        if (!p) return;
+        const o = [p.origin.lat, p.origin.lng], d = [p.destination.lat, p.destination.lng], v = [p.lat, p.lng];
+        L.polyline([o, v], { color: '#b8902f', weight: 4 }).addTo(dashLayer);
+        L.polyline([v, d], { color: '#64748b', weight: 3, dashArray: '8 8' }).addTo(dashLayer);
+        L.marker(o, { icon: dropIcon('#16a34a') }).bindTooltip(T.origin + ': ' + p.origin.name, { permanent: true, direction: 'top', offset: [0, -40], className: 'map-label origin' }).addTo(dashLayer);
+        L.marker(d, { icon: dropIcon('#dc2626') }).bindTooltip(T.destination + ': ' + p.destination.name, { permanent: true, direction: 'top', offset: [0, -40], className: 'map-label dest' }).addTo(dashLayer);
+        const box = document.createElement('div');
+        const a = document.createElement('a'); a.href = p.url; a.textContent = p.number; a.style.fontWeight = '600'; box.appendChild(a);
+        [p.route, T.position + ': ' + p.place, p.delayed ? T.late : T.onTime].forEach(t => { const line = document.createElement('div'); line.textContent = t; box.appendChild(line); });
+        L.marker(v, { icon: shipIc(p.delayed) }).bindPopup(box).bindTooltip(p.number + ' · ' + p.place, { permanent: true, direction: 'right', offset: [24, 0], className: 'map-label' }).addTo(dashLayer);
+        dashMap.setView(v, 5);
+    }
+
     async function loadMap() {
-        const msg = document.getElementById('dashMapMsg');
+        const msg = document.getElementById('dashMapMsg'), sel = document.getElementById('dashSel');
         try {
             const res = await fetch("{{ route('dashboard.map') }}", { headers: { 'Accept': 'application/json' } });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-            if (!data.points.length) { msg.textContent = T.noCargo; return; }
-            const bounds = [];
-            data.points.forEach(p => {
-                const box = document.createElement('div');
-                const a = document.createElement('a');
-                a.href = p.url; a.textContent = p.number; a.style.fontWeight = '600';
-                box.appendChild(a);
-                [p.route, T.position + ': ' + p.place, p.delayed ? T.late : T.onTime].forEach(t => {
-                    const line = document.createElement('div'); line.textContent = t; box.appendChild(line);
-                });
-                L.circleMarker([p.lat, p.lng], { radius: 7, color: '#fff', weight: 2, fillColor: p.delayed ? '#ef4444' : '#b8902f', fillOpacity: 1 })
-                    .bindPopup(box).addTo(dashMap);
-                bounds.push([p.lat, p.lng]);
-            });
-            dashMap.fitBounds(bounds, { padding: [20, 20], maxZoom: 4 });
+            if (!data.points.length) { msg.textContent = T.noCargo; sel.hidden = true; return; }
+            mapData = byRoute(data.points);
+            if (!dashSel || !mapData.some(x => String(x.id) === String(dashSel))) dashSel = mapData[0].id;
+            sel.replaceChildren();
+            mapData.forEach(p => { const op = document.createElement('option'); op.value = p.id; op.textContent = p.number + ' · ' + p.route; sel.appendChild(op); });
+            sel.value = dashSel;
+            sel.onchange = () => { dashSel = sel.value; drawDash(); };
+            drawDash();
             msg.textContent = T.count.replace(':n', data.points.length);
         } catch (e) {
             msg.textContent = T.mapFail;

@@ -52,7 +52,7 @@ class DatabaseSeeder extends Seeder
     private function users(): void
     {
         // Demo accounts (not real credentials). Change or remove them on a real deployment.
-        $this->admin = $this->user('Ayu Administrator', 'admin@cargotrace.com', 'admin12345', UserRole::Admin, 'CargoTrace HQ');
+        $this->admin = $this->user('Naila Amelia', 'admin@cargotrace.com', 'admin12345', UserRole::Admin, 'CargoTrace HQ');
         $this->op1 = $this->user('Bima Operator', 'operator@cargotrace.com', 'operator12345', UserRole::Operator, 'CargoTrace Operations');
         $this->op2 = $this->user('Citra Operator', 'operator2@cargotrace.com', 'operator12345', UserRole::Operator, 'CargoTrace Operations');
 
@@ -84,6 +84,9 @@ class DatabaseSeeder extends Seeder
             ['ham', 'Port of Hamburg', 'DEHAM', 'port', 'Hamburg', 'Germany', 53.5461, 9.9661],
             ['fxt', 'Port of Felixstowe', 'GBFXT', 'port', 'Felixstowe', 'United Kingdom', 51.9614, 1.3513],
             ['anr', 'Port of Antwerp', 'BEANR', 'port', 'Antwerp', 'Belgium', 51.2194, 4.4025],
+            // Southeast Asia (regional routes)
+            ['bel', 'Belawan', 'IDBLW', 'port', 'Medan', 'Indonesia', 3.7833, 98.6833],
+            ['pen', 'Penang Port', 'MYPEN', 'port', 'Penang', 'Malaysia', 5.4141, 100.3288],
             // worldwide network
             ['sha', 'Port of Shanghai', 'CNSHA', 'port', 'Shanghai', 'China', 31.2304, 121.4737],
             ['tyo', 'Port of Tokyo', 'JPTYO', 'port', 'Tokyo', 'Japan', 35.6200, 139.7900],
@@ -272,6 +275,21 @@ class DatabaseSeeder extends Seeder
             $step($s, 24 * ($dep - 1), $S, 'PICKED_UP', $from, 'Picked up');
             $step($s, 24 * ($dep - 1.5), $S, 'IN_TRANSIT', $from, 'Departed');
             $step($s, 24 * ($dep / 2), $L, null, [$sea, $lat, $lng], 'Position update');
+        }
+
+        // 14) regional Southeast Asia routes (short, easy to read on the map)
+        foreach ([
+            ['jkt', 'pkg', 'Garments', 'Riau Islands sea', -0.6, 104.6, 3, 2],
+            ['jkt', 'sin', 'Auto parts', 'Bangka Strait', -2.6, 106.1, 2, 1.5],
+            ['bel', 'pkg', 'Palm kernel', 'Malacca Strait', 3.9, 99.2, 2, 1],
+            ['pen', 'sin', 'Electronics', 'Malacca Strait', 3.3, 100.4, 3, 1.2],
+            ['sub', 'pen', 'Furniture', 'Java Sea', -4.5, 110.0, 5, 3],
+        ] as $i => [$from, $to, $cargo, $sea, $lat, $lng, $dep, $arr]) {
+            $s = $make($from, $to, $i % 3, $i % 5, $cargo, [['description' => $cargo.' (container)', 'quantity' => 10 + $i * 5]], -$dep, $arr);
+            $step($s, 24 * ($dep - 0.3), $S, 'BOOKED', $from, 'Booked');
+            $step($s, 24 * ($dep - 0.6), $S, 'PICKED_UP', $from, 'Picked up');
+            $step($s, 24 * ($dep - 0.9), $S, 'IN_TRANSIT', $from, 'Departed');
+            $step($s, 12, $L, null, [$sea, $lat, $lng], 'Position update');
         }
     }
 }

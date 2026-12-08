@@ -125,7 +125,7 @@
     "Posisi kapal": "Vessel position",
     "Daftar kargo": "Cargo list",
     "Sedang dalam pelayaran": "Sailing in transit",
-    "Garis tipis = jejak yang sudah ditempuh. Klik kapal untuk melihat rute lengkap (asal, tujuan, sisa perjalanan).": "Thin line = distance already travelled. Click a vessel to see the full route (origin, destination, remaining distance).",
+    "Peta menampilkan satu kargo. Pilih kargo lain dari daftar di sisi kanan.": "The map shows one shipment. Pick another from the list on the right.",
     "Gagal memuat data.": "Failed to load data.",
     "← Semua pengiriman": "← All shipments",
     "Ubah": "Edit",
@@ -342,5 +342,8 @@
     "Pengiriman dibuat": "Shipment created",
     "ETA berubah": "ETA changed",
     "Status diperbarui": "Status updated",
-    ":n kargo dalam perjalanan (merah = terlambat).": ":n cargo in transit (red = delayed)."
+    ":n kargo dalam perjalanan (merah = terlambat).": ":n cargo in transit (red = delayed).",
+    "Fokus kapal": "Focus on vessel",
+    "Seluruh rute": "Full route",
+    "Info pengiriman": "Shipment info"
 }

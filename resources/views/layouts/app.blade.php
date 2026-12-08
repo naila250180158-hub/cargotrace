@@ -18,6 +18,11 @@
         .btn-grad { background: #b8902f; }
         .btn-grad:hover { background: #8f6f22; }
     </style>
+        <style>
+        .map-label { background: #0d0d0f; color: #fff; border: 1px solid #d8b45a; border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+        .map-label.origin { border-color: #16a34a; }
+        .map-label.dest { border-color: #dc2626; }
+    </style>
     @stack('head')
     <script>
         // Base map: standard OpenStreetMap tiles (free, no API key).

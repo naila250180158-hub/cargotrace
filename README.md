@@ -78,7 +78,7 @@ CARGO_GROUP_MAIN_EXCEPTION=CUSTOMS_HOLD
 ```bash
 php artisan test
 ```
-Tests use an in-memory SQLite database (see `phpunit.xml`), external APIs are faked with `Http::fake()`. Last run: **126 passed (482 assertions)**. See `docs/TEST_EVIDENCE.md`.
+Tests use an in-memory SQLite database (see `phpunit.xml`), external APIs are faked with `Http::fake()`. Last run: **148 passed (636 assertions)**. See `docs/TEST_EVIDENCE.md`.
 
 ## Security
 Bcrypt password hashing, CSRF on all forms, Blade escaping (map popups built with DOM text), Eloquent bindings (no raw SQL with user input), FormRequest validation, `$fillable` mass-assignment protection, rate-limited login, Sanctum tokens, no secrets in the repository (`.env` is git-ignored; `.env.example` has placeholders only).
@@ -94,7 +94,7 @@ Any host with PHP 8.2+ and MySQL works (Railway, Render, shared hosting, VPS). S
 * Single time zone for display (`APP_TIMEZONE`).
 
 ## Future work
-Real-time updates (WebSockets), carrier API integration, document upload (bill of lading), multi-language UI.
+Real-time updates (WebSockets), carrier API integration, document upload (bill of lading).
 
 ## Attribution
 See `docs/ATTRIBUTION.md`.
