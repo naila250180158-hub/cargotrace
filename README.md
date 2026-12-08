@@ -84,7 +84,7 @@ Tests use an in-memory SQLite database (see `phpunit.xml`), external APIs are fa
 Bcrypt password hashing, CSRF on all forms, Blade escaping (map popups built with DOM text), Eloquent bindings (no raw SQL with user input), FormRequest validation, `$fillable` mass-assignment protection, rate-limited login, Sanctum tokens, no secrets in the repository (`.env` is git-ignored; `.env.example` has placeholders only).
 
 ## Deployment
-Any host with PHP 8.2+ and MySQL works (Railway, Render, shared hosting, VPS). Set the environment variables from `.env.example` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, DB_*), then run `php artisan migrate --force --seed`, `php artisan config:cache`, and point the web root to `public/`. Live URL: **add yours here**.
+Any host with PHP 8.2+ and MySQL works (Railway, Render, shared hosting, VPS). Set the environment variables from `.env.example` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, DB_*), then run `php artisan migrate --force --seed`, `php artisan config:cache`, and point the web root to `public/`. Live URL: https://cargotrace-production-784b9918.up.railway.app.
 
 ## Known limitations
 * Nominatim is rate limited (1 request/s) — results are cached and used only on demand.
